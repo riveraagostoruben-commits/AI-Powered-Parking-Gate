@@ -1,228 +1,214 @@
 # AI-Powered Parking Gate
 
-An intelligent automatic parking gate prototype using 
-an ESP32-CAM, embedded machine learning, computer vision,
-and a custom-designed H-bridge motor driver.
+An embedded computer vision and motor control prototype that uses an ESP32-CAM, an Edge Impulse object detection model, and a custom MOSFET H-bridge to automate a miniature parking gate.
 
-![C++](https://img.shields.io/badge/Language-C++-00599C)
-![ESP32](https://img.shields.io/badge/Hardware-ESP32--CAM-red)
-![PlatformIO](https://img.shields.io/badge/IDE-PlatformIO-orange)
-![Edge Impulse](https://img.shields.io/badge/ML-Edge%20Impulse-blue)
-![Multisim](https://img.shields.io/badge/Simulation-Multisim-green)
+![C++](https://img.shields.io/badge/Language-C%2B%2B-00599C)
+![ESP32-CAM](https://img.shields.io/badge/Hardware-ESP32--CAM-red)
+![PlatformIO](https://img.shields.io/badge/Development-PlatformIO-orange)
+![Edge Impulse](https://img.shields.io/badge/Machine%20Learning-Edge%20Impulse-blue)
+![Multisim](https://img.shields.io/badge/Simulation-NI%20Multisim-green)
 
 ## Project Overview
 
-This project integrates electronic circuit design,
-embedded systems, computer vision, and machine learning
-to implement an intelligent automatic parking gate.
+This project combines electronics, embedded systems, machine learning, and electromechanical control. The ESP32-CAM captures images and performs object detection locally.
 
-The ESP32-CAM captures images and executes an embedded
-object detection model trained using Edge Impulse.
-When a car is detected with sufficient confidence
-across three consecutive inference cycles, the
-microcontroller activates a custom H-bridge circuit
-to open the gate.
-
-When a qualifying car detection is absent for three
-consecutive cycles, the motor reverses direction
-to close the gate.
-
-## Key Features
-
-- Embedded object detection using an ESP32-CAM.
-- On-device machine learning inference.
-- Custom-designed H-bridge motor driver.
-- Bidirectional DC motor control.
-- Automatic gate opening and closing.
-- 80% vehicle detection confidence threshold.
-- Consecutive detection and absence validation.
-- Multiple object detection.
-- Quantized INT8 machine learning model.
-- Real-time serial monitor diagnostics.
+When a car is detected with at least 80% confidence for three consecutive inference cycles, the firmware commands the H-bridge to open the gate. After three consecutive cycles without a qualifying car detection, the firmware commands the gate to close.
 
 ## Project Demonstration
 
-The prototype was tested using a toy car and a battery
-to demonstrate automatic vehicle detection and
-non-vehicle object rejection.
+<p align="center">
+  <img src="Demo/Car_Test_gif.gif" width="480" alt="Car detection and parking gate demonstration">
+</p>
 
-View the demonstration videos and serial monitor
-results in the [Demo](Demo/) folder.
+- [Full Car Test Video (MOV)](Demo/Car_Test.MOV)
+- [Battery Rejection Test Video (MP4)](Demo/Battery%20Test.mp4)
+
+## Key Features
+
+- On-device object detection with a quantized INT8 model.
+- Custom MOSFET H-bridge for bidirectional motor control.
+- 80% confidence threshold and consecutive detection validation.
+- Automatic opening and closing with software gate-state tracking.
+- Detection of multiple objects within the camera's field of view.
+- Serial diagnostics reporting confidence, bounding boxes, counters, and execution times.
 
 ## System Architecture
 
-The system consists of three primary subsystems:
+![System Architecture](Documentation/System_Architecture.drawio.png)
 
-1. Image acquisition and embedded machine learning.
-2. Firmware-based decision-making and GPIO control.
-3. Electronic motor control and mechanical actuation.
+The ESP32-CAM captures and processes images, executes the trained model, and evaluates detection results.
 
-The ESP32-CAM processes captured images and sends
-control signals to the custom H-bridge circuit,
-which controls the direction of the DC motor.
-
-View the system architecture diagram in
-[Documentation](Documentation/).
+GPIO signals control the H-bridge, which changes the direction of current through the DC motor to actuate the gate.
 
 ## Hardware Design
 
-A custom H-bridge circuit was designed to achieve
-bidirectional DC motor control using discrete
-electronic components.
+The motor driver was designed using discrete switching components and simulated in NI Multisim before physical implementation.
 
-The circuit was simulated using NI Multisim and
-implemented as a physical prototype.
+### H-Bridge Schematic
 
-The H-bridge receives GPIO control signals from
-the ESP32-CAM and changes the direction of current
-through the DC motor to open or close the gate.
+![H-Bridge Circuit](Schematic/H-Bridge%20Circuit.png)
+
+[Download Multisim Schematic](Schematic/Final%20Desing_Mosfets.ms14%20%28Security%20copy%29)
 
 ### Hardware Components
 
-- ESP32-CAM microcontroller
-- Camera module
-- Switching transistors
-- Resistors
-- Diodes
-- DC motor
-- Power supply
-- Breadboard and jumper wires
-- Custom parking gate mechanism
+| Component | Function |
+|---|---|
+| ESP32-CAM | Image acquisition, inference and GPIO control |
+| Camera module | Captures objects in the detection area |
+| MOSFETs | Bidirectional motor switching |
+| Resistors and diodes | Switching support and circuit protection |
+| DC motor | Gate actuation |
+| Power supply | Electrical power |
+| Breadboard and jumper wires | Circuit assembly |
+| Custom gate enclosure | Mechanical prototype |
 
-View the circuit design and simulation files in
-[Schematic](Schematic/).
+### Physical Circuit
+
+<p align="center">
+  <img src="Prototype/Circuit.jpeg" width="70%" alt="Physical circuit">
+</p>
+
+| Circuit Top View | Alternate Top View |
+|---|---|
+| ![Circuit Top View](Prototype/Circuit_Top_View.jpeg) | ![Alternate Circuit Top View](Prototype/Circuit_Top_View2.jpeg) |
+
+| ESP32-CAM Connections | Motor Assembly |
+|---|---|
+| ![ESP32 Cable Connections](Prototype/ESP32_Cable_Connections.jpeg) | ![Motor Assembly](Prototype/DC_Servo_Motor.jpeg) |
+
+### Complete Prototype
+
+| Front View | Complete Gate |
+|---|---|
+| ![Front of Gate](Prototype/Front_of_Gate.jpeg) | ![Full Gate](Prototype/Full_Gate.jpeg) |
 
 ## Software Implementation
 
-The firmware was developed using C++ and PlatformIO
-within Visual Studio Code.
+The firmware was developed in C++ using PlatformIO and Visual Studio Code.
+
+<p align="center">
+  <img src="Documentation/Software_Flowchart.drawio.png" width="550" alt="Software flowchart">
+</p>
 
 ### Gate Control Logic
 
 | Parameter | Value |
 |---|---|
-| Detection Confidence Threshold | 80% |
-| Consecutive Opening Detections | 3 |
-| Consecutive Closing Absences | 3 |
-| Motor Control | GPIO |
-| Gate State Management | Boolean state |
+| Car Detection Confidence | 80% |
+| Consecutive Detections to Open | 3 |
+| Consecutive Absences to Close | 3 |
+| Motor Control | GPIO signals |
+| Gate State | Software-tracked open/closed state |
 
-The firmware continuously captures images and
-evaluates object detection results.
+The consecutive detection and absence counters reduce gate movements caused by isolated or inconsistent predictions.
 
-If a car is detected with sufficient confidence,
-the detection counter is incremented.
+[View Firmware Source Code](Firmware/)
 
-If a qualifying car detection is absent,
-the absence counter is incremented.
+## Machine Learning
 
-The gate state and consecutive counters determine
-whether the motor should be activated.
+The object detection model was developed using Edge Impulse and exported as an embedded C++ library for integration with the ESP32-CAM firmware.
 
-This approach reduces unintended gate movements
-caused by inconsistent object detection.
+### Dataset
 
-View the software flowchart in
-[Documentation](Documentation/).
-
-## Machine Learning Model
-
-The object detection model was developed using
-Edge Impulse and trained using a custom image dataset.
-
-### Object Classes
+The model recognizes three object classes:
 
 - Car
 - Battery
 - Volleyball
 
-The model was exported as an embedded C++ library
-and integrated into the PlatformIO firmware.
+The repository contains training and testing images along with bounding-box annotation files.
+
+| Repository Dataset | Image Files | Distribution |
+|---|---:|---:|
+| Training | 1,058 | 76.2% |
+| Testing | 331 | 23.8% |
+| Total | 1,389 | 100% |
+
+These counts reflect image files in the repository, not necessarily unique captures or the exact final training-run sample counts.
+
+| Data Distribution | Dataset Split |
+|---|---|
+| ![Data Distribution](Machine-Learning/Training_Results/Data_Distribution.png) | ![Dataset Split](Machine-Learning/Training_Results/Dataset_Split.png) |
+
+### Dataset Files
+
+- [Training Dataset and Annotations](Machine-Learning/Dataset_Samples/training/)
+- [Testing Dataset and Annotations](Machine-Learning/Dataset_Samples/testing/)
+
+### Impulse Design
+
+![Impulse Design](Machine-Learning/Training_Results/Impulse_Design.png)
 
 ### Feature Extraction
 
-Image features were analyzed using the Edge Impulse
-Feature Explorer to visualize the distribution,
-clustering, and separation of object classes.
+The Feature Explorer visualizes the distribution and overlap of extracted image features across the three object classes.
 
-### Validation Performance
+![Feature Explorer](Machine-Learning/Training_Results/Feature_Explorer.png)
 
-| Metric | Result |
+Edge Impulse reports the following estimated image processing performance:
+
+| Parameter | Result |
 |---|---|
-| F1 Score | 98.9% |
-| Precision | 99% |
-| Recall | 99% |
-| Car Detection Rate | 98.7% |
-| Battery Detection Rate | 100% |
-| Volleyball Detection Rate | 100% |
+| Processing Time | 15 ms |
+| Peak RAM Usage | 4 KB |
 
-### Independent Testing Performance
+### Validation and Testing Results
 
-| Metric | Result |
-|---|---|
-| Testing Accuracy | 59.7% |
-| F1 Score | 71% |
-| Precision | 61% |
-| Recall | 86% |
+| Metric | Validation (INT8) | Testing (INT8) |
+|---|---:|---:|
+| F1 Score | 98.9% | 71% |
+| Precision (Non-Background) | 99% | 61% |
+| Recall (Non-Background) | 99% | 86% |
+| Accuracy | Not Reported | 59.7% |
 
-Both the Float32 and quantized INT8 models achieved
-identical reported testing metrics on the evaluated
-dataset.
+#### Validation Performance
 
-The difference between validation and testing
-performance highlights opportunities to improve
-dataset diversity, annotation quality, and model
-generalization.
+![Model Performance](Machine-Learning/Training_Results/Model_Performance.png)
+
+#### Testing Performance
+
+![Model Testing](Machine-Learning/Training_Results/Model_Testing.png)
+
+The Float32 and INT8 versions achieved identical reported testing metrics, indicating that quantization preserved detection performance on the evaluated dataset.
+
+The gap between validation and testing performance highlights opportunities to improve dataset diversity, annotation quality, and model generalization.
 
 ### Estimated Model Resource Usage
 
-| Parameter | Value |
+| Parameter | Edge Impulse Estimate |
 |---|---|
-| Model Quantization | INT8 |
+| Quantization | INT8 |
 | Compiler | EON Compiler (RAM Optimized) |
-| Estimated Inference Time | 995 ms |
-| Estimated Peak RAM Usage | 133 KB |
-| Estimated Flash Usage | 81.3 KB |
-
-View the training results, feature distribution,
-and testing results in
-[Machine-Learning](Machine-Learning/).
+| Neural Network Inference | 995 ms |
+| Peak RAM Usage | 133 KB |
+| Flash Usage | 81.3 KB |
 
 ## Embedded Runtime Performance
 
-During physical prototype testing, the ESP32-CAM
-reported the following execution times through
-the PlatformIO device monitor.
+The PlatformIO device monitor reported the following execution times during physical prototype testing.
 
-| Metric | Measured Value |
-|---|---|
+| Metric | Observed Time |
+|---|---:|
 | DSP Processing | 4 ms |
 | Neural Network Inference | 117 ms |
-| Combined DSP and NN Time | 121 ms |
+| Combined DSP and Neural Network | 121 ms |
 
-These measurements represent image processing and
-neural network execution time. Camera acquisition,
-motor movement, and programmed delays are not
-included in the combined timing.
+These are observed processing times from the serial monitor, not end-to-end gate response times. Camera acquisition, programmed delays, and motor movement are excluded.
 
-The serial monitor also provides detection confidence,
-bounding-box coordinates, consecutive detection
-counts, and gate activation status.
+Edge Impulse estimates and measured timings may reflect different target configurations.
 
-View the execution screenshots in [Demo](Demo/).
+### Automatic Gate Opening
 
-## Physical Prototype
+The firmware records three consecutive qualifying car detections before issuing the opening command.
 
-The electronic circuit, ESP32-CAM, DC motor,
-and mechanical parking gate were integrated
-into a functional educational prototype.
+![Gate Opening Serial Monitor](Demo/VS_Code_Device_Monitor_Gate_Opening.png)
 
-The prototype demonstrates the integration of
-embedded machine learning with physical
-electromechanical control.
+### Automatic Gate Closing
 
-View the physical implementation in
-[Prototype](Prototype/).
+The firmware records three consecutive cycles without a qualifying car detection before issuing the closing command.
+
+![Gate Closing Serial Monitor](Demo/VS_Code_Device_Monitor_Gate_Closing.png)
 
 ## Technologies Used
 
@@ -235,40 +221,38 @@ View the physical implementation in
 | Machine Learning | Edge Impulse |
 | Computer Vision | Object Detection |
 | Circuit Simulation | NI Multisim |
-| Motor Control | Custom H-Bridge |
+| Motor Control | Custom MOSFET H-Bridge |
 | Documentation | Draw.io |
 | Version Control | Git and GitHub |
-
-## Engineering Challenges
-
-During development, several engineering challenges
-were addressed:
-
-- Designing a discrete H-bridge motor driver.
-- Achieving bidirectional DC motor rotation.
-- Interfacing microcontroller GPIO signals with
-  the motor control circuit.
-- Collecting and labeling a custom image dataset.
-- Training and deploying an embedded ML model.
-- Integrating the exported model into PlatformIO.
-- Preventing rapid and unintended gate movements.
-- Coordinating software decisions with physical
-  motor operation.
 
 ## Repository Structure
 
 ```text
 AI-Powered-Parking-Gate/
 ├── Demo/
+│   ├── Videos
+│   ├── GIF
+│   └── Serial Monitor Screenshots
 ├── Documentation/
+│   ├── System_Architecture.drawio.png
+│   └── Software_Flowchart.drawio.png
 ├── Firmware/
+│   ├── include/
+│   ├── lib/
+│   ├── src/
+│   ├── test/
+│   └── platformio.ini
 ├── Machine-Learning/
+│   ├── Dataset_Samples/
+│   │   ├── training/
+│   │   └── testing/
+│   └── Training_Results/
 ├── Prototype/
 ├── Schematic/
 └── README.md
 ```
 
-## Installation and Deployment
+## Build and Deployment
 
 ### Requirements
 
@@ -276,7 +260,7 @@ AI-Powered-Parking-Gate/
 - PlatformIO extension
 - ESP32-CAM
 - Compatible ESP32 programming interface
-- H-bridge motor control circuit
+- Custom H-bridge motor control circuit
 
 ### Clone the Repository
 
@@ -284,26 +268,43 @@ AI-Powered-Parking-Gate/
 git clone https://github.com/riveraagostoruben-commits/AI-Powered-Parking-Gate.git
 ```
 
-Open the Firmware folder as a PlatformIO project,
-review the hardware configuration, and compile
-the firmware before uploading it to the ESP32-CAM.
+### Firmware Deployment
 
-Verify the circuit connections before connecting
-the motor power supply.
+1. Open the `Firmware` directory as a PlatformIO project.
+2. Review `platformio.ini`, board settings, GPIO assignments, and dependencies.
+3. Build the firmware using PlatformIO.
+4. Upload the firmware to the ESP32-CAM using a compatible programming interface.
+5. Verify the motor-driver wiring and switching behavior before connecting motor power.
+6. Open the PlatformIO device monitor to observe object detection results and gate activation.
+
+## Engineering Challenges
+
+During development, several engineering challenges were addressed:
+
+- Designing and troubleshooting a discrete bidirectional motor driver.
+- Achieving bidirectional DC motor rotation.
+- Interfacing microcontroller GPIO signals with switching transistors.
+- Collecting and annotating a custom object detection dataset.
+- Training and deploying an embedded machine learning model.
+- Integrating the exported machine learning model into PlatformIO.
+- Reducing unintended gate movements using consecutive detection logic.
+- Coordinating computer vision decisions with physical motor actuation.
+- Evaluating machine learning performance and embedded resource usage.
 
 ## Future Improvements
 
-- Expand and diversify the training dataset.
-- Improve independent testing performance.
-- Optimize object detection reliability.
-- Implement PWM-based motor speed control.
+- Improve dataset diversity and verify annotations.
+- Improve held-out testing performance.
+- Evaluate the system using real vehicles.
 - Integrate limit switches for gate position feedback.
-- Implement additional obstacle detection.
-- Design a custom printed circuit board.
-- Evaluate the system with real vehicles.
+- Implement independent obstacle detection.
+- Implement PWM-based motor speed control.
+- Improve circuit protection.
+- Develop a custom printed circuit board (PCB).
+- Improve the mechanical design of the parking gate.
 
 ## Disclaimer
 
-This project was developed as an educational
-engineering prototype and is not intended for
-commercial or safety-critical parking gate operation.
+This project was developed as an educational miniature parking gate prototype and is not intended for commercial or safety-critical operation.
+
+A real installation requires independent safety sensors, obstruction protection, and appropriate electrical and mechanical safeguards.
