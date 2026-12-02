@@ -56,7 +56,7 @@ The motor driver was designed using discrete switching components and simulated 
 | ESP32-CAM | Image acquisition, inference and GPIO control |
 | Camera module | Captures objects in the detection area |
 | MOSFETs | P-Chanel: IRF4905 N-Chanel: IRFP9140 |
-| BJT |  NPN | KN2222a |
+| BJT |  NPN: KN2222a |
 | Resistors: 1kΩ , 10kΩ  and diodes | Switching support and circuit protection |
 | DC motor | Gate actuation |
 | Power supply | 5V from ESP32 |
