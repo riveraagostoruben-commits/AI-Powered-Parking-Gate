@@ -58,10 +58,9 @@ The motor driver was designed using discrete switching components and simulated 
 | MOSFETs | P-Chanel: IRF4905 N-Chanel: IRFP9140 |
 | BJT |  NPN: KN2222a |
 | Resistors: 1kΩ , 10kΩ  and diodes | Switching support and circuit protection |
-| DC motor | Gate actuation |
+| Servo turned DC motor | Gate actuation |
 | Power supply | 5V from ESP32 |
 | Breadboard and jumper wires | Circuit assembly |
-| Custom gate enclosure | Mechanical prototype |
 
 ### Physical Circuit
 
