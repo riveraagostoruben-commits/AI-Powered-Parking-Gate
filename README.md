@@ -72,7 +72,7 @@ The motor driver was designed using discrete switching components and simulated 
 |---|---|
 | ![Circuit Top View](Prototype/Circuit_Top_View.jpeg) | ![Alternate Circuit Top View](Prototype/Circuit_Top_View2.jpeg) |
 
-| ESP32-CAM Connections | Motor Assembly |
+| ESP32 board Connections | Motor Assembly |
 |---|---|
 | ![ESP32 Cable Connections](Prototype/ESP32_Cable_Connections.jpeg) | ![Motor Assembly](Prototype/DC_Servo_Motor.jpeg) |
 
