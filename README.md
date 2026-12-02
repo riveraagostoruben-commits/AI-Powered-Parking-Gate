@@ -1,6 +1,6 @@
 # AI-Powered Parking Gate
 
-An embedded computer vision and motor control prototype that uses an ESP32-CAM, an Edge Impulse object detection model, and a custom MOSFET H-bridge to automate a miniature parking gate.
+An embedded computer vision and motor control prototype that uses an ESP32-CAM, an Edge Impulse object detection model, and a custom MOSFET & BJT H-bridge to automate a miniature parking gate.
 
 ![C++](https://img.shields.io/badge/Language-C%2B%2B-00599C)
 ![ESP32-CAM](https://img.shields.io/badge/Hardware-ESP32--CAM-red)
