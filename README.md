@@ -10,7 +10,7 @@ An embedded computer vision and motor control prototype that uses an ESP32-CAM, 
 
 ## Project Overview
 
-This project combines electronics, embedded systems, machine learning, and electromechanical control. The ESP32-CAM captures images and performs object detection locally.
+This project combines electronics, embedded systems, machine learning. The ESP32-CAM captures images and performs object detection locally.
 
 When a car is detected with at least 80% confidence for three consecutive inference cycles, the firmware commands the H-bridge to open the gate. After three consecutive cycles without a qualifying car detection, the firmware commands the gate to close.
 
@@ -25,11 +25,10 @@ When a car is detected with at least 80% confidence for three consecutive infere
 
 ## Key Features
 
-- On-device object detection with a quantized INT8 model.
+- On-device object detection.
 - Custom MOSFET H-bridge for bidirectional motor control.
 - 80% confidence threshold and consecutive detection validation.
 - Automatic opening and closing with software gate-state tracking.
-- Detection of multiple objects within the camera's field of view.
 - Serial diagnostics reporting confidence, bounding boxes, counters, and execution times.
 
 ## System Architecture
@@ -56,10 +55,11 @@ The motor driver was designed using discrete switching components and simulated 
 |---|---|
 | ESP32-CAM | Image acquisition, inference and GPIO control |
 | Camera module | Captures objects in the detection area |
-| MOSFETs | Bidirectional motor switching |
-| Resistors and diodes | Switching support and circuit protection |
+| MOSFETs | P-Chanel: IRF4905 N-Chanel: IRFP9140 |
+| BJT |  NPN | KN2222a |
+| Resistors: 1kΩ , 10kΩ  and diodes | Switching support and circuit protection |
 | DC motor | Gate actuation |
-| Power supply | Electrical power |
+| Power supply | 5V from ESP32 |
 | Breadboard and jumper wires | Circuit assembly |
 | Custom gate enclosure | Mechanical prototype |
 
@@ -101,7 +101,7 @@ The firmware was developed in C++ using PlatformIO and Visual Studio Code.
 | Motor Control | GPIO signals |
 | Gate State | Software-tracked open/closed state |
 
-The consecutive detection and absence counters reduce gate movements caused by isolated or inconsistent predictions.
+The consecutive detection and absence counters reduce gate movements caused by  inconsistent predictions.
 
 [View Firmware Source Code](Firmware/)
 
@@ -170,8 +170,6 @@ Edge Impulse reports the following estimated image processing performance:
 
 ![Model Testing](Machine-Learning/Training_Results/Model_Testing.png)
 
-The Float32 and INT8 versions achieved identical reported testing metrics, indicating that quantization preserved detection performance on the evaluated dataset.
-
 The gap between validation and testing performance highlights opportunities to improve dataset diversity, annotation quality, and model generalization.
 
 ### Estimated Model Resource Usage
@@ -183,20 +181,6 @@ The gap between validation and testing performance highlights opportunities to i
 | Neural Network Inference | 995 ms |
 | Peak RAM Usage | 133 KB |
 | Flash Usage | 81.3 KB |
-
-## Embedded Runtime Performance
-
-The PlatformIO device monitor reported the following execution times during physical prototype testing.
-
-| Metric | Observed Time |
-|---|---:|
-| DSP Processing | 4 ms |
-| Neural Network Inference | 117 ms |
-| Combined DSP and Neural Network | 121 ms |
-
-These are observed processing times from the serial monitor, not end-to-end gate response times. Camera acquisition, programmed delays, and motor movement are excluded.
-
-Edge Impulse estimates and measured timings may reflect different target configurations.
 
 ### Automatic Gate Opening
 
@@ -221,7 +205,7 @@ The firmware records three consecutive cycles without a qualifying car detection
 | Machine Learning | Edge Impulse |
 | Computer Vision | Object Detection |
 | Circuit Simulation | NI Multisim |
-| Motor Control | Custom MOSFET H-Bridge |
+| Motor Control | Custom MOSFET & BJT H-Bridge |
 | Documentation | Draw.io |
 | Version Control | Git and GitHub |
 
@@ -268,43 +252,15 @@ AI-Powered-Parking-Gate/
 git clone https://github.com/riveraagostoruben-commits/AI-Powered-Parking-Gate.git
 ```
 
-### Firmware Deployment
-
-1. Open the `Firmware` directory as a PlatformIO project.
-2. Review `platformio.ini`, board settings, GPIO assignments, and dependencies.
-3. Build the firmware using PlatformIO.
-4. Upload the firmware to the ESP32-CAM using a compatible programming interface.
-5. Verify the motor-driver wiring and switching behavior before connecting motor power.
-6. Open the PlatformIO device monitor to observe object detection results and gate activation.
-
 ## Engineering Challenges
 
 During development, several engineering challenges were addressed:
 
-- Designing and troubleshooting a discrete bidirectional motor driver.
+- Designing and troubleshooting  bidirectional motor driver.
 - Achieving bidirectional DC motor rotation.
-- Interfacing microcontroller GPIO signals with switching transistors.
-- Collecting and annotating a custom object detection dataset.
 - Training and deploying an embedded machine learning model.
 - Integrating the exported machine learning model into PlatformIO.
 - Reducing unintended gate movements using consecutive detection logic.
 - Coordinating computer vision decisions with physical motor actuation.
-- Evaluating machine learning performance and embedded resource usage.
-
-## Future Improvements
-
-- Improve dataset diversity and verify annotations.
-- Improve held-out testing performance.
-- Evaluate the system using real vehicles.
-- Integrate limit switches for gate position feedback.
-- Implement independent obstacle detection.
-- Implement PWM-based motor speed control.
-- Improve circuit protection.
-- Develop a custom printed circuit board (PCB).
-- Improve the mechanical design of the parking gate.
-
-## Disclaimer
-
-This project was developed as an educational miniature parking gate prototype and is not intended for commercial or safety-critical operation.
-
-A real installation requires independent safety sensors, obstruction protection, and appropriate electrical and mechanical safeguards.
+- Achieving consistent gate positioning and controlling motor 
+  actuation to prevent excessive opening or closing movement.
